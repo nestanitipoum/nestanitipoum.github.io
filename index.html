@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thaï Express</title>
+<meta name="claude:search" content="Application d'apprentissage du thaï pour francophones, façon Duolingo. On suit un chemin de leçons courtes : choisir la bonne traduction, écouter, associer des paires, construire des phrases en thaï. Couleurs mangue et bleu, avec une mascotte mangue.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#164a63">
+<link rel="icon" href="img/icon192.png">
+<style>
+@font-face{font-family:L;src:url(fonts/lilita.woff2)}
+@font-face{font-family:N;font-weight:400;src:url(fonts/nunito400.woff2)}
+@font-face{font-family:N;font-weight:700;src:url(fonts/nunito700.woff2)}
+@font-face{font-family:T;font-weight:400;src:url(fonts/sarabun400.woff2)}
+@font-face{font-family:T;font-weight:700;src:url(fonts/sarabun700.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#10232c);--card:light-dark(#fff,#18323d);--ink:light-dark(#1f2b33,#eef3f5);--mut:light-dark(#6b7378,#9fb2ba);--line:light-dark(#eadfc4,#2a4855);--b:#164a63;--bb:light-dark(#164a63,#7cc6de);--pk:#d9437a;--man:#f6bd35;--ok:#3fa34d;--ko:#d6453d;--okbg:light-dark(#dff3d8,#1f3d24);--kobg:light-dark(#fde1de,#4a2422)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 N,T,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.th{font-family:T}h1,h2,.L{font-family:L;font-weight:400;line-height:1.05}
+.btn{display:block;width:100%;min-height:52px;border-radius:16px;font-weight:700;font-size:17px;background:var(--pk);color:#fff;box-shadow:0 4px 0 #a52c5b;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a52c5b}.btn[disabled]{background:light-dark(#e5e0d4,#2a4855);color:var(--mut);box-shadow:none}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 #2a7a35}.btn.ko{background:var(--ko);box-shadow:0 4px 0 #9e2b25}.btn.gh{background:var(--card);color:var(--bb);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--b);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.top h1{font-size:24px;flex:1}.chip{display:flex;align-items:center;gap:5px;font-weight:700;background:#ffffff1f;border-radius:12px;padding:4px 10px;min-height:36px}
+.chip svg{width:20px;height:20px}.ic{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}.ic svg{width:26px;height:26px}
+.hero{display:flex;gap:14px;align-items:center;padding:16px;background:var(--b);color:#fff}
+.hero img{width:86px;height:86px;border-radius:50%;object-fit:cover;background:var(--man);flex:none}.hero p{font-size:15px;opacity:.92}
+.unit{margin:18px 14px 6px;border-radius:20px;color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;min-height:96px;background-size:cover;position:relative;overflow:hidden}
+.unit::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--c) 58%,transparent)}.unit>*{position:relative}
+.unit small{display:block;font-weight:700;opacity:.85}.unit h2{font-size:25px}.unit .tipb{margin-inline-start:auto;background:#fff;color:var(--c);font-weight:700;border-radius:12px;padding:8px 12px;min-height:44px;box-shadow:0 3px 0 #0003}
+.path{display:flex;flex-direction:column;align-items:center;gap:30px;padding:14px 0 24px}
+.node{width:76px;height:70px;border-radius:50%;display:grid;place-items:center;background:var(--c);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 70%,#000);color:#fff;position:relative}
+.node svg{width:34px;height:34px}.node.lock{background:light-dark(#e5e0d4,#2a4855);box-shadow:0 6px 0 light-dark(#cfc7b5,#1d3641);color:var(--mut)}
+.node .st{position:absolute;bottom:-22px;font-size:12px;color:var(--mut);white-space:nowrap;font-weight:700}
+.node.cur{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.vol{margin:26px 14px 0;text-align:center;color:var(--mut);font-weight:700}.vol span{display:block;font:26px L;color:var(--bb)}
+.foot{margin:26px 14px 30px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}.foot h2{font-size:21px;color:var(--bb);margin-bottom:6px}
+.foot a{display:flex;align-items:center;min-height:44px;color:var(--bb);font-weight:700;border-top:1px solid var(--line)}
+</style>
+<style>
+.ls{flex:1;display:flex;flex-direction:column;padding:12px 16px 0}
+.lh{display:flex;align-items:center;gap:10px}.bar{flex:1;height:16px;border-radius:9px;background:light-dark(#e9e2cf,#2a4855);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .3s}
+.q{flex:1;padding:18px 0 12px}.q h2{font-size:24px;margin-bottom:14px}.kind{font-weight:700;color:var(--pk);font-size:14px;margin-bottom:4px}
+.prompt{display:flex;gap:12px;align-items:center;margin-bottom:18px}.prompt img{width:74px;height:74px;border-radius:50%;object-fit:cover;flex:none;background:var(--man)}
+.bub{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;position:relative}
+.bub .tt{font:700 26px/1.3 T}.bub .ph{color:var(--pk);font-style:italic}
+.spk{width:52px;height:52px;border-radius:14px;background:#2f8fd0;color:#fff;display:inline-grid;place-items:center;box-shadow:0 4px 0 #1f6a9e;flex:none}.spk svg{width:28px;height:28px}.spk.sl{background:var(--card);color:#2f8fd0;box-shadow:0 4px 0 var(--line);border:2px solid var(--line);width:44px;height:44px}
+.opts{display:grid;gap:10px}.opt{background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:16px;padding:12px 14px;text-align:start;min-height:56px;font-weight:700}
+.opt .tt{font:700 21px/1.25 T;display:block}.opt .ph{font-weight:400;font-style:italic;color:var(--mut);font-size:14px}
+.opt.sel{border-color:#2f8fd0;background:light-dark(#e3f2fb,#173a4f);box-shadow:0 4px 0 #2f8fd0}
+.opt.good{border-color:var(--ok);background:var(--okbg);box-shadow:0 4px 0 var(--ok)}.opt.bad{border-color:var(--ko);background:var(--kobg);box-shadow:0 4px 0 var(--ko)}.opt.gone{opacity:.35;pointer-events:none}
+.mat{grid-template-columns:1fr 1fr}
+.ans{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:16px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tok{background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:12px;padding:6px 12px;min-height:48px;text-align:center}.tok .tt{font:700 19px T;display:block;line-height:1.2}.tok .ph{font-size:12px;color:var(--mut);font-style:italic}.tok.used{visibility:hidden}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px;text-align:center}.card .tt{font:700 46px/1.3 T;color:var(--bb)}.card .ph{font-size:20px;color:var(--pk);font-style:italic}.card .fr{font-size:20px;font-weight:700;margin-top:6px}.card .spk{margin-top:14px}
+.fb{margin:0 -16px;padding:14px 16px 18px;background:var(--bg);border-top:2px solid var(--line)}.fb.ok{background:var(--okbg);border-color:transparent}.fb.ko{background:var(--kobg);border-color:transparent}
+.fb h3{font:22px L;margin-bottom:2px}.fb.ok h3{color:var(--ok)}.fb.ko h3{color:var(--ko)}.fb p{margin-bottom:10px;font-weight:700}.fb p .th{font-size:19px}
+.end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px 16px}.end img{width:180px;height:180px;border-radius:50%;object-fit:cover;background:var(--man)}.end h2{font-size:34px;color:var(--bb)}
+.stats{display:flex;gap:12px}.stats div{border:2px solid var(--man);border-radius:14px;padding:8px 16px;font-weight:700}.stats b{display:block;font:26px L;color:#c98900}
+.sheet{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:20}.sheet>div{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px 24px;max-height:88vh;overflow:auto}
+.sheet h2{font-size:24px;color:var(--bb);margin-bottom:8px}.sheet p{margin-bottom:10px}.sheet .row{display:flex;gap:8px;margin:8px 0 14px}.sheet .row .btn{font-size:15px}
+.seg{display:flex;gap:8px;margin:6px 0 16px}.seg button{flex:1;min-height:48px;border:2px solid var(--line);border-radius:14px;font-weight:700}.seg button.on{border-color:var(--pk);color:var(--pk);background:light-dark(#fde8f0,#3a1f2b)}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;max-width:92vw;z-index:30;font-size:14px;text-align:center}
+.onb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:26px 20px;text-align:center}.onb img{width:150px;height:150px;border-radius:50%;margin:0 auto;object-fit:cover;background:var(--man)}.onb h1{font-size:38px;color:var(--bb)}
+</style>
+<div id="app"><div class="onb"><h1>Thaï Express</h1><p>Chargement…</p></div></div>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={fire:'<svg viewBox="0 0 24 24"><path fill="#ff9600" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>',
+xp:'<svg viewBox="0 0 24 24"><path fill="#f6bd35" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+star:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg>',
+lock:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>',
+book:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zm16 0h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg>',
+x:'<svg viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>',
+gear:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L2 13.7v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>',
+spk:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+turtle:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 15a7 7 0 0 1 14 0zm15-2h2a2 2 0 0 0-2-2zM6 16h3l-1 3H6zm9 0h3l-1 3h-2z"/></svg>'};
+
+// ---------- Contenu : [thaï, phonétique, français]
+const U=[
+{id:'u1',t:'Saluer',c:'#d9437a',img:'h_wai',
+ tip:'<p>En thaï, on termine presque toutes ses phrases par une <b>particule de politesse</b>. Elle dépend de la personne qui parle :</p><p><b>Un homme</b> dit <span class="th">ครับ</span> <i>krap</i>.<br><b>Une femme</b> dit <span class="th">ค่ะ</span> <i>ka</i>, et <span class="th">คะ</span> <i>ka</i> (voix qui monte) dans une question.</p><p>Bonne nouvelle : <i>sawatdii</i> veut dire à la fois bonjour, bonsoir… et au revoir !</p>',
+ w:[['สวัสดี','sawatdii','Bonjour'],['ขอบคุณ','kop koune','Merci'],['ขอโทษ','kor tôte','Pardon'],['ไม่เป็นไร','maille pène raille','Ce n’est pas grave'],['สบายดี','sabaille dii','Ça va bien'],['ไหม','maille','Est-ce que… ? (question)'],['มาก','maak','Beaucoup, très'],['เจอกันใหม่','djeu kane maille','À la prochaine'],['โชคดี','tchôke dii','Bonne chance']],
+ s:[[['สวัสดี','P'],'Bonjour'],[['ขอบคุณ','มาก','P'],'Merci beaucoup'],[['สบายดี','ไหม','Q'],'Comment ça va ?'],[['ขอโทษ','P'],'Pardon'],[['สบายดี','P'],'Ça va bien']]},
+{id:'u2',t:'Se présenter',c:'#2f8fd0',img:'h_chat',
+ tip:'<p>« Je » change selon qui parle : <span class="th">ผม</span> <i>pome</i> pour un homme, <span class="th">ฉัน</span> <i>tchane</i> pour une femme.</p><p>Et le meilleur : <b>les verbes ne se conjuguent jamais</b>. <i>tcheu</i>, « s’appeler », reste <i>tcheu</i> avec je, tu ou ils.</p><p>Pour dire non, on met <span class="th">ไม่</span> <i>maille</i> devant le verbe : <i>tchop</i>, aimer ; <i>maille tchop</i>, ne pas aimer.</p>',
+ w:[['ME','',''],['ชื่อ','tcheu','S’appeler'],['คุณ','koune','Tu, vous'],['อะไร','araille','Quoi'],['มาจาก','maa djaak','Venir de'],['ฝรั่งเศส','farang-sète','France'],['ไหน','naille','Où'],['เป็น','pène','Être'],['ครู','krou','Professeur'],['ชอบ','tchop','Aimer'],['ไม่','maille','Ne… pas']],
+ s:[[['ME','ชื่อ','มะม่วง','P'],'Je m’appelle Mangue'],[['คุณ','ชื่อ','อะไร','Q'],'Comment tu t’appelles ?'],[['ME','มาจาก','ฝรั่งเศส','P'],'Je viens de France'],[['คุณ','มาจาก','ไหน','Q'],'D’où viens-tu ?'],[['ME','เป็น','ครู','P'],'Je suis professeur'],[['ME','ไม่','ชอบ','ตำรวจ'],'Je n’aime pas la police']]},
+{id:'u3',t:'Compter',c:'#3fa34d',img:'h_rire',
+ tip:'<p>Les nombres se construisent comme des Lego : <i>sip</i> (10) + <i>song</i> (2) = <i>sip-song</i>, 12.</p><p>Deux pièges : 20 se dit <b>yii-sip</b> (pas « song-sip »), et 1 devient <b>ètt</b> à la fin d’un nombre : 11 = <i>sip-ètt</i>.</p><p>Sur les réseaux, les Thaïs écrivent <b>555</b> pour rire : 5 se dit <i>haa</i>… donc « hahaha » !</p>',
+ w:[['ศูนย์','soune','0'],['หนึ่ง','neung','1'],['สอง','song','2'],['สาม','saam','3'],['สี่','sii','4'],['ห้า','haa','5'],['หก','hok','6'],['เจ็ด','djètt','7'],['แปด','pètt','8'],['เก้า','kao','9'],['สิบ','sip','10'],['ยี่สิบ','yii-sip','20'],['ร้อย','roille','100'],['บาท','baat','Baht (la monnaie)']],
+ s:[[['สิบ','สอง'],'12'],[['ยี่สิบ','บาท'],'20 bahts'],[['ห้า','สิบ','บาท'],'50 bahts'],[['สาม','ร้อย','บาท'],'300 bahts'],[['สี่','สิบ','ห้า'],'45']]},
+{id:'u4',t:'Au marché',c:'#e0811d',img:'h_tuk',
+ tip:'<p>Au marché, on peut <b>négocier gentiment</b>, toujours avec le sourire. Au restaurant, à la supérette ou quand le prix est affiché, on ne marchande pas.</p><p><span class="th">ขอ</span> <i>kor</i> au début d’une phrase la rend polie : « puis-je… ».</p><p>Et pour le piment, commencez par <i>maille pètt</i>, « pas épicé ». Le « un peu épicé » thaï reste très ambitieux !</p>',
+ w:[['อันนี้','ane nii','Celui-ci, ça'],['ราคา','raa-khaa','Prix'],['เท่าไหร่','tao-raille','Combien'],['แพง','pèng','Cher'],['ไป','paille','Aller ; trop'],['ลด','lott','Baisser'],['ได้','daille','Pouvoir'],['เอา','ao','Prendre, vouloir'],['ขอ','kor','Puis-je… (poli)'],['ดู','dou','Regarder'],['เฉยๆ','tcheuille tcheuille','Juste, seulement'],['อร่อย','aroille','Délicieux'],['ไม่เผ็ด','maille pètt','Pas épicé']],
+ s:[[['อันนี้','ราคา','เท่าไหร่','Q'],'C’est combien ?'],[['แพง','ไป'],'C’est trop cher'],[['ลด','ได้','ไหม','Q'],'Vous pouvez baisser ?'],[['เอา','อันนี้'],'Je prends celui-ci'],[['ขอ','ดู','เฉยๆ','P'],'Je regarde juste'],[['อร่อย','มาก'],'C’est très bon']]},
+{id:'u5',v:2,t:'Métiers et loisirs',c:'#8b5aa8',img:'h_chat',
+ tip:'<p>Pour dire son métier, on reprend <span class="th">เป็น</span> <i>pène</i>, « être » : <i>pome pène mor</i>, je suis médecin. Pas de masculin ni de féminin pour les métiers.</p><p>Pour un talent, deux mots : <b>เก่ง</b> <i>kèng</i>, « doué », et <b>เป็น</b> <i>pène</i>, qui veut aussi dire « savoir faire ». <i>tène maille pène</i> : je ne sais pas danser.</p>',
+ w:[['ทำงาน','tam ngaane','Travailler'],['หมอ','mor','Médecin'],['พยาบาล','pa-yaa-baane','Infirmier, infirmière'],['พ่อครัว','por-khroua','Cuisinier'],['นักเรียน','nak-riane','Élève'],['ไกด์','kaille','Guide'],['ว่ายน้ำ','waille naam','Nager'],['ฟังเพลง','fang pléng','Écouter de la musique'],['ร้องเพลง','rong pléng','Chanter'],['เต้น','tène','Danser'],['ทำอาหาร','tam aa-haane','Cuisiner'],['เก่ง','kèng','Doué, fort']],
+ s:[[['ME','เป็น','หมอ','P'],'Je suis médecin'],[['คุณ','ทำงาน','อะไร','Q'],'Tu fais quel travail ?'],[['ME','ชอบ','ว่ายน้ำ'],'J’aime nager'],[['ME','ร้องเพลง','เก่ง'],'Je chante bien'],[['ME','เต้น','ไม่','เป็น'],'Je ne sais pas danser'],[['ME','ชอบ','ทำอาหาร'],'J’aime cuisiner']]},
+{id:'u6',v:2,t:'La famille',c:'#2c9c8f',img:'h_wai',
+ tip:'<p>Le thaï ne dit pas « frère » ou « sœur », mais <b>aîné</b> et <b>cadet</b> : <span class="th">พี่</span> <i>pii</i> et <span class="th">น้อง</span> <i>nong</i>.</p><p>On s’en sert aussi pour appeler les inconnus : <i>pii</i> pour un vendeur un peu plus âgé, <i>nong</i> pour un serveur plus jeune. D’où mon prénom : <b>Nong</b> Mango, le petit dernier !</p>',
+ w:[['ครอบครัว','khrop-khroua','Famille'],['พ่อ','por','Père'],['แม่','mè','Mère'],['พี่','pii','Aîné(e)'],['น้อง','nong','Cadet(te)'],['ลูก','louk','Enfant'],['แฟน','fène','Chéri(e)'],['มี','mii','Avoir'],['กี่','kii','Combien de'],['คน','khone','Personne'],['อายุ','aa-you','Âge'],['แต่งงาน','tèng ngaane','Se marier'],['ยัง','yang','Pas encore'],['แล้ว','léo','Déjà']],
+ s:[[['ME','มี','น้อง','สอง','คน'],'J’ai deux petits frères ou sœurs'],[['คุณ','มี','ลูก','ไหม','Q'],'Tu as des enfants ?'],[['แต่งงาน','แล้ว','P'],'Je suis marié(e)'],[['ยัง','P'],'Pas encore'],[['นี่','แม่','ME'],'Voici ma mère'],[['อายุ','เท่าไหร่','Q'],'Quel âge as-tu ?']]},
+{id:'u7',v:2,t:'Au restaurant',c:'#c9541f',img:'h_rire',
+ tip:'<p>Pour commander, le plat d’abord, l’ingrédient ensuite : <i>khaao patt koung</i>, riz sauté aux crevettes.</p><p>Attention au sucre : un café glacé thaï est souvent très sucré. Demandez <span class="th">หวานน้อย</span> <i>waane noille</i>, peu sucré.</p><p>Et quand vous n’avez plus faim : <i>im léo</i>, « je suis déjà rassasié ».</p>',
+ w:[['เมนู','mé-nou','Menu, carte'],['ข้าวผัด','khaao patt','Riz sauté'],['ส้มตำ','som-tam','Salade de papaye'],['ต้มยำ','tom yam','Soupe tom yam'],['ไก่','kaille','Poulet'],['หมู','mou','Porc'],['กุ้ง','koung','Crevette'],['ผัก','pak','Légumes'],['หวาน','waane','Sucré'],['น้อย','noille','Peu'],['กาแฟ','kaa-fè','Café'],['อิ่ม','im','Rassasié'],['กิน','kine','Manger'],['ที่นี่','tii nii','Ici']],
+ s:[[['ขอ','เมนู','หน่อย','P'],'La carte, s’il vous plaît'],[['เอา','ข้าวผัด','กุ้ง'],'Je prends un riz sauté aux crevettes'],[['กาแฟ','หวาน','น้อย'],'Un café peu sucré'],[['กิน','ที่นี่'],'Sur place'],[['อิ่ม','แล้ว'],'Je n’ai plus faim'],[['ส้มตำ','ไม่เผ็ด'],'Une salade de papaye pas épicée']]},
+{id:'u8',v:2,t:'L’heure',c:'#5a6fb8',img:'h_lit',
+ tip:'<p>Les Thaïs découpent la journée en tranches :</p><p>le matin, <i>… mong tchao</i> (8 h : <i>pètt mong tchao</i>) ; l’après-midi, <i>baille … mong</i> (15 h : <i>baille saam mong</i>) ; le soir, <i>… toum</i>, de 1 à 5 (20 h : <i>song toum</i>).</p><p>Et <span class="th">เดี๋ยว</span> <i>diao</i>, « tout à l’heure »… parfois beaucoup plus tard !</p>',
+ w:[['โมง','mong','Heure (la journée)'],['เช้า','tchao','Matin'],['เที่ยง','tiang','Midi'],['บ่าย','baille','Après-midi'],['เย็น','yène','Fin d’après-midi'],['ทุ่ม','toum','Heure du soir'],['ครึ่ง','khreung','Et demie'],['วันนี้','wane nii','Aujourd’hui'],['พรุ่งนี้','proung nii','Demain'],['เจอกัน','djeu kane','Se voir'],['ว่าง','waang','Libre'],['สาย','saille','En retard'],['เดี๋ยว','diao','Tout à l’heure']],
+ s:[[['เจอกัน','กี่','โมง'],'On se voit à quelle heure ?'],[['บ่าย','สาม','โมง'],'15 h'],[['สอง','ทุ่ม'],'20 h'],[['พรุ่งนี้','ว่าง','ไหม','Q'],'Tu es libre demain ?'],[['แปด','โมง','เช้า'],'8 h du matin'],[['ขอโทษ','มา','สาย'],'Pardon, je suis en retard']]},
+{id:'u9',v:2,t:'Santé',c:'#d6453d',img:'h_chat',
+ tip:'<p><span class="th">ปวด</span> <i>pouatt</i>, c’est la douleur sourde (tête, ventre, dents). <span class="th">เจ็บ</span> <i>djèp</i>, la douleur vive (gorge, blessure).</p><p>Sur les boîtes de médicaments : <i>kone aa-haane</i>, avant le repas ; <i>lang aa-haane</i>, après le repas.</p><p>En urgence, appelez le <b>1669</b>.</p>',
+ w:[['ไม่สบาย','maille sabaille','Être malade'],['ปวด','pouatt','Avoir mal'],['หัว','houa','Tête'],['ท้อง','tong','Ventre'],['เจ็บคอ','djèp kor','Mal à la gorge'],['เป็นไข้','pène khaille','Avoir de la fièvre'],['ยา','yaa','Médicament'],['ร้านขายยา','raane khaille yaa','Pharmacie'],['โรงพยาบาล','rong pa-yaa-baane','Hôpital'],['แพ้','pé','Être allergique'],['หลังอาหาร','lang aa-haane','Après le repas'],['ช่วยด้วย','tchouaille douaille','Au secours !']],
+ s:[[['ME','ไม่สบาย','P'],'Je suis malade'],[['ปวด','หัว','มาก'],'J’ai très mal à la tête'],[['ร้านขายยา','อยู่ที่ไหน'],'Où est la pharmacie ?'],[['ME','แพ้','กุ้ง'],'Je suis allergique aux crevettes'],[['ไป','โรงพยาบาล'],'Aller à l’hôpital'],[['ปวด','ท้อง'],'J’ai mal au ventre']]},
+{id:'u10',v:2,t:'Émotions',c:'#b0407e',img:'h_rire',
+ tip:'<p><span class="th">ใจ</span> <i>djaille</i>, le cœur, est partout : <i>djaille dii</i> (cœur bon), gentil ; <i>djaille rone</i> (cœur chaud), impatient ; <i>djaille yène</i> (cœur frais), calme.</p><p>Et pour rire : <i>lor lène</i>, « je plaisante » !</p>',
+ w:[['ดีใจ','dii djaille','Content(e)'],['เสียใจ','sia djaille','Triste, désolé(e)'],['โกรธ','krott','En colère'],['กลัว','kloua','Avoir peur'],['เบื่อ','beua','S’ennuyer'],['เหนื่อย','neuille','Fatigué(e)'],['คิดถึง','kitt teung','Penser à, manquer'],['รัก','rak','Aimer'],['ใจดี','djaille dii','Gentil(le)'],['ใจร้อน','djaille rone','Impatient(e)'],['ตลก','ta-lok','Drôle'],['สมน้ำหน้า','som naam naa','Bien fait pour toi !']],
+ s:[[['ME','ดีใจ','มาก'],'Je suis très content(e)'],[['คิดถึง','คุณ'],'Tu me manques'],[['คุณ','ใจดี','มาก'],'Tu es très gentil(le)'],[['ME','เหนื่อย','แล้ว'],'Je suis fatigué(e)'],[['อย่า','ใจร้อน'],'Ne sois pas impatient(e)'],[['ME','รัก','คุณ'],'Je t’aime']]}];
+const EX={'มะม่วง':['ma-mouang','Mangue'],'ตำรวจ':['tam-rouatt','Police'],'หน่อย':['noille','S’il te plaît (adoucit)'],'มา':['maa','Venir'],'อยู่ที่ไหน':['you tii naille','Où est… ?'],'นี่':['nii','Voici'],'อย่า':['yaa','Ne… pas (ordre)']};
+
+// ---------- État
+const KEY='thaiexpress_v1';let S={g:null,xp:0,streak:0,last:'',done:{},slow:false,all:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+// dictionnaire : thaï -> [ph, fr]
+const D={};U.forEach(u=>u.w.forEach(([t,p,f])=>{if(t!=='ME')D[t]=[p,f]}));Object.assign(D,EX);
+function tk(t){ // résout ME, P, Q selon le genre
+  const m=S.g!=='f';
+  if(t==='ME')return m?['ผม','pome','Je']:['ฉัน','tchane','Je'];
+  if(t==='P')return m?['ครับ','krap','(politesse)']:['ค่ะ','ka','(politesse)'];
+  if(t==='Q')return m?['ครับ','krap','(politesse)']:['คะ','ka','(politesse)'];
+  return [t,...D[t]];
+}
+const words=u=>u.w.map(w=>w[0]==='ME'?tk('ME'):w);
+
+// ---------- Voix
+let VOICE=null,voicesChecked=false;
+function pickVoice(){const v=speechSynthesis.getVoices();VOICE=v.find(x=>/^th/i.test(x.lang))||null;voicesChecked=v.length>0}
+const hasTTS='speechSynthesis' in window;
+if(hasTTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t,slow){
+  if(!hasTTS){toast('La voix n’est pas disponible sur cet appareil.');return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(VOICE)u.voice=VOICE;u.rate=slow||S.slow?.55:.85;speechSynthesis.speak(u);
+    if(voicesChecked&&!VOICE)toast('Voix thaïe introuvable : ajoutez le thaï dans les réglages de synthèse vocale du téléphone.')}catch(e){}
+}
+let tt;function toast(m){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),3200)}
+
+// ---------- Leçons
+const LES=[['Découverte',0],['Suite',1],['Phrases',2]];
+const lid=(u,i)=>u.id+'-'+i;
+function unlocked(ui,li){if(S.all)return true;if(ui===0&&li===0)return true;const prev=li>0?lid(U[ui],li-1):lid(U[ui-1],2);return !!S.done[prev]}
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pickN=(a,n,ex)=>sh(a.filter(x=>!ex.includes(x))).slice(0,n);
+function makeLesson(ui,li){
+  const u=U[ui],W=words(u),h=Math.ceil(W.length/2),cur=li===0?W.slice(0,h):li===1?W.slice(h):W;
+  const pool=[...W,...U.flatMap(x=>x===u?[]:words(x))];
+  const q=[];
+  if(li<2)cur.slice(0,4).forEach(w=>q.push({k:'intro',w}));
+  const kinds=li<2?['fr2th','th2fr','listen','fr2th','th2fr']:['fr2th','th2fr','listen'];
+  sh(cur).slice(0,li<2?5:4).forEach((w,i)=>q.push({k:kinds[i%kinds.length],w,o:sh([w,...pickN(pool.filter(x=>x[2]!==w[2]&&x[0]!==w[0]),3,[])])}));
+  q.push({k:'match',p:sh(cur).slice(0,5)});
+  const sents=li===0?u.s.slice(0,2):li===1?u.s.slice(2,4):sh(u.s).slice(0,4);
+  sents.forEach(s=>{const ans=s[0].map(tk);const dis=pickN(W.filter(w=>!ans.some(a=>a[0]===w[0])),2,[]);q.push({k:'build',fr:s[1],ans,bank:sh([...ans,...dis])})});
+  if(li===2)q.push({k:'match',p:sh(W).slice(0,5)});
+  return q;
+}
+
+// ---------- Écrans
+function home(){
+  const nxt=(()=>{for(let i=0;i<U.length;i++)for(let j=0;j<3;j++)if(!S.done[lid(U[i],j)]&&unlocked(i,j))return lid(U[i],j)})();
+  const off=[0,-46,0,46,0,-46];
+  app.innerHTML=`<div class="top"><h1>Thaï Express</h1><span class="chip" title="Série de jours">${I.fire}${S.streak}</span><span class="chip" title="Points d’expérience">${I.xp}${S.xp}</span><button class="ic" id="set" aria-label="Réglages">${I.gear}</button></div>
+  <div class="hero"><img src="img/ava.jpg" alt=""><div><b class="L" style="font-size:20px">Sawatdii ${S.g==='f'?'ka':'krap'} !</b><p>Une leçon dure 3 minutes. Touchez la prochaine mangue pour commencer.</p></div></div>
+  ${U.map((u,ui)=>`${ui===4?'<div class="vol"><span>Volume 2</span>Parler de soi, manger, se soigner, rire</div>':''}${ui===0?'<div class="vol"><span>Volume 1</span>Les bases pour se lancer</div>':''}<section style="--c:${u.c}"><div class="unit" style="background-image:url(img/${u.img}.jpg);background-position:right center"><div><small>Unité ${ui+1}</small><h2>${u.t}</h2></div><button class="tipb" data-tip="${ui}">${I.book.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px"')} Conseils</button></div>
+  <div class="path">${LES.map(([n],li)=>{const id=lid(u,li),ok=unlocked(ui,li),d=S.done[id];return `<button class="node ${ok?'':'lock'} ${id===nxt?'cur':''}" style="translate:${off[(ui*3+li)%6]}px" data-l="${ui},${li}" aria-label="Leçon ${li+1} : ${n}">${ok?I.star:I.lock}<span class="st">${n}${d?' · '+'★'.repeat(d):''}</span></button>`}).join('')}</div></section>`).join('')}
+  <div class="foot"><h2>Aller plus loin avec Teacher Nesta</h2><p>Cours, podcast et livrets Thaï Express (volumes 1 et 2) : la vraie prononciation, avec une vraie voix.</p>
+  <a href="https://wa.me/66980642364">WhatsApp · +66 98 064 2364</a><a href="https://www.facebook.com/aurelien.dukar.1">Facebook · Nesta Nitipoum</a><a href="https://www.instagram.com/nesta_nitipoum/">Instagram · @nesta_nitipoum</a><a href="https://www.youtube.com/results?search_query=Teacher+Nesta">YouTube · Teacher Nesta</a></div>`;
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const [ui,li]=b.dataset.l.split(',').map(Number);if(!unlocked(ui,li)){toast('Terminez d’abord la leçon précédente.');return}start(ui,li)});
+  app.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>tipSheet(+b.dataset.tip));
+  $('#set').onclick=settings;
+}
+function sheet(html,bind){const d=document.createElement('div');d.className='sheet';d.innerHTML='<div>'+html+'</div>';d.onclick=e=>{if(e.target===d)d.remove()};document.body.append(d);bind?.(d);return d}
+function tipSheet(ui){const u=U[ui];sheet(`<h2>Conseils · ${u.t}</h2><div style="display:flex;gap:12px;align-items:flex-start"><img src="img/ava.jpg" alt="" style="width:56px;height:56px;border-radius:50%;flex:none;background:var(--man)"><div>${u.tip}</div></div>
+<h2 style="font-size:19px;margin-top:8px">Les mots de l’unité</h2>${words(u).map(w=>`<button class="opt" style="width:100%;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center" data-s="${esc(w[0])}"><span><span class="tt">${w[0]}</span><span class="ph">${esc(w[1])}</span></span><span>${esc(w[2])}</span></button>`).join('')}<button class="btn" id="cl">Compris !</button>`,d=>{d.querySelector('#cl').onclick=()=>d.remove();d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>say(b.dataset.s))})}
+function settings(){sheet(`<h2>Réglages</h2><p><b>Vous êtes :</b> cela choisit <i>krap</i> ou <i>ka</i>, et <i>pome</i> ou <i>tchane</i>.</p><div class="seg"><button data-g="m" class="${S.g!=='f'?'on':''}">Un homme · krap</button><button data-g="f" class="${S.g==='f'?'on':''}">Une femme · ka</button></div>
+<p><b>Vitesse de la voix</b></p><div class="seg"><button data-v="0" class="${!S.slow?'on':''}">Normale</button><button data-v="1" class="${S.slow?'on':''}">Lente</button></div>
+<p><b>Mode test</b> : ouvrir toutes les leçons sans les terminer.</p><div class="seg"><button data-a="0" class="${!S.all?'on':''}">Progression</button><button data-a="1" class="${S.all?'on':''}">Tout ouvert</button></div>
+<div class="row"><button class="btn gh" id="rs">Recommencer à zéro</button><button class="btn" id="ok">Fermer</button></div>
+<p style="font-size:13px;color:var(--mut)">La voix est celle de votre téléphone. Si elle ne parle pas thaï, ajoutez la langue thaïe dans les réglages de synthèse vocale (Android : Paramètres › Langues › Synthèse vocale).</p>`,d=>{
+ d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=b.dataset.g;save();d.remove();home();settings()});
+ d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.slow=b.dataset.v==='1';save();d.remove();settings()});
+ d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.all=b.dataset.a==='1';save();d.remove();home();settings()});
+ d.querySelector('#ok').onclick=()=>d.remove();
+ d.querySelector('#rs').onclick=e=>{if(e.target.dataset.c){S={g:S.g,xp:0,streak:0,last:'',done:{},slow:S.slow,all:false};save();d.remove();home()}else{e.target.dataset.c=1;e.target.textContent='Toucher encore pour confirmer'}};
+})}
+function onboard(){app.innerHTML=`<div class="onb"><img src="img/ava.jpg" alt="Nong Mango"><h1>Thaï Express</h1><p>Moi, c’est <b>Nong Mango</b>. On apprend le thaï ensemble, 3 minutes par jour ?</p><p><b>Pour commencer, vous êtes :</b></p><button class="btn" data-g="m">Un homme · je dirai « krap »</button><button class="btn" data-g="f">Une femme · je dirai « ka »</button><p style="font-size:13px;color:var(--mut)">En thaï, la politesse change selon la personne qui parle. Modifiable dans les réglages.</p></div>`;
+ app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=b.dataset.g;save();home()})}
+
+// ---------- Moteur de leçon
+let L=null;
+function start(ui,li){L={ui,li,q:makeLesson(ui,li),i:0,err:0,tot:0,first:true};L.n=L.q.length;show()}
+function show(){
+  const x=L.q[L.i];if(!x){finish();return}
+  const pct=Math.min(100,L.i/L.q.length*100);
+  app.innerHTML=`<div class="ls"><div class="lh"><button class="ic" id="qx" aria-label="Quitter">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div></div><div class="q" id="q"></div><div class="fb" id="fb"><button class="btn" id="go" disabled>Vérifier</button></div></div>`;
+  $('#qx').onclick=()=>{speechSynthesis?.cancel?.();home()};
+  ({intro,fr2th,th2fr,listen:th2fr,match,build})[x.k](x);
+}
+const go=()=>$('#go');
+function feedback(ok,right){
+  L.tot++;if(!ok){L.err++;const x=L.q[L.i];L.q.push(x.k==='match'?x:{...x,o:x.o?sh(x.o):x.o,bank:x.bank?sh(x.bank):x.bank})}
+  const fb=$('#fb');fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=`<h3>${ok?['Bravo !','Excellent !','Parfait !','Aroille maak !'][Math.random()*4|0]:'Pas tout à fait'}</h3>${right?`<p>${right}</p>`:''}<button class="btn ${ok?'ok':'ko'}" id="nx">Continuer</button>`;
+  $('#nx').onclick=()=>{L.i++;show()};$('#nx').focus();
+}
+const thH=w=>`<span class="th" style="font-size:19px">${w[0]}</span> <i>${esc(w[1])}</i>`;
+function intro(x){const w=x.w;$('#q').innerHTML=`<div class="kind">Nouveau mot</div><div class="card"><div class="tt">${w[0]}</div><div class="ph">${esc(w[1])}</div><div class="fr">${esc(w[2])}</div><button class="spk" id="sp" aria-label="Écouter">${I.spk}</button> <button class="spk sl" id="sl" aria-label="Écouter lentement">${I.turtle}</button></div>`;
+ $('#sp').onclick=()=>say(w[0]);$('#sl').onclick=()=>say(w[0],1);setTimeout(()=>say(w[0]),250);
+ const g=go();g.disabled=false;g.textContent='Continuer';g.onclick=()=>{L.i++;show()}}
+function choice(x,head,optH,correct){
+  $('#q').innerHTML=head+`<div class="opts">${x.o.map((w,i)=>`<button class="opt" data-i="${i}">${optH(w)}</button>`).join('')}</div>`;
+  let sel=-1;const bs=[...app.querySelectorAll('.opt')];
+  bs.forEach(b=>b.onclick=()=>{sel=+b.dataset.i;bs.forEach(c=>c.classList.toggle('sel',c===b));go().disabled=false;if(x.k==='fr2th')say(x.o[sel][0])});
+  go().onclick=()=>{if(sel<0)return;const ok=x.o[sel]===x.w;bs.forEach((b,i)=>{b.disabled=true;if(x.o[i]===x.w)b.classList.add('good');else if(i===sel)b.classList.add('bad')});feedback(ok,ok?'':correct);if(ok&&x.k!=='fr2th')say(x.w[0])};
+}
+function fr2th(x){choice(x,`<div class="kind">Traduire</div><h2>Comment dit-on « ${esc(x.w[2])} » ?</h2>`,w=>`<span class="tt">${w[0]}</span><span class="ph">${esc(w[1])}</span>`,'Bonne réponse : '+thH(x.w))}
+function th2fr(x){
+  const li=x.k==='listen'&&!(voicesChecked&&!VOICE)&&hasTTS;
+  choice(x,`<div class="kind">${li?'Écouter':'Traduire'}</div><h2>${li?'Que veut dire ce mot ?':'Que veut dire ce mot ?'}</h2><div class="prompt"><img src="img/ava.jpg" alt=""><button class="spk" id="sp" aria-label="Écouter">${I.spk}</button>${li?'<button class="spk sl" id="sl" aria-label="Lentement">'+I.turtle+'</button>':`<div class="bub"><div class="tt">${x.w[0]}</div><div class="ph">${esc(x.w[1])}</div></div>`}</div>`,w=>esc(w[2]),`${thH(x.w)} veut dire « ${esc(x.w[2])} »`);
+  $('#sp').onclick=()=>say(x.w[0]);if($('#sl'))$('#sl').onclick=()=>say(x.w[0],1);setTimeout(()=>say(x.w[0]),250);
+}
+function match(x){
+  const L2=sh(x.p),R=sh(x.p);
+  $('#q').innerHTML=`<div class="kind">Associer</div><h2>Touchez les paires</h2><div class="opts mat">${L2.map((w,i)=>`<button class="opt" data-s="l" data-i="${x.p.indexOf(w)}" style="grid-column:1;grid-row:${i+1}"><span class="tt">${w[0]}</span><span class="ph">${esc(w[1])}</span></button>`).join('')}${R.map((w,i)=>`<button class="opt" data-s="r" data-i="${x.p.indexOf(w)}" style="grid-column:2;grid-row:${i+1}">${esc(w[2])}</button>`).join('')}</div>`;
+  let a=null,left=x.p.length,miss=0;go().style.visibility='hidden';
+  app.querySelectorAll('.mat .opt').forEach(b=>b.onclick=()=>{
+    if(b.dataset.s==='l')say(x.p[b.dataset.i][0]);
+    if(!a||a.dataset.s===b.dataset.s){a?.classList.remove('sel');a=b;b.classList.add('sel');return}
+    if(a.dataset.i===b.dataset.i){[a,b].forEach(c=>{c.classList.remove('sel');c.classList.add('good');setTimeout(()=>c.classList.add('gone'),250)});a=null;if(--left===0){L.tot++;const fb=$('#fb');fb.className='fb ok';fb.innerHTML=`<h3>${miss?'Toutes les paires !':'Sans faute !'}</h3><button class="btn ok" id="nx">Continuer</button>`;$('#nx').onclick=()=>{L.i++;show()}}}
+    else{miss++;[a,b].forEach(c=>{c.classList.add('bad');setTimeout(()=>c.classList.remove('bad','sel'),450)});a=null}
+  });
+}
+function build(x){
+  let picked=[];
+  const draw=()=>{
+    $('#q').innerHTML=`<div class="kind">Construire</div><h2>Écrivez en thaï : « ${esc(x.fr)} »</h2><div class="ans">${picked.map((i,k)=>`<button class="tok" data-k="${k}"><span class="tt">${x.bank[i][0]}</span><span class="ph">${esc(x.bank[i][1])}</span></button>`).join('')}</div><div class="bank">${x.bank.map((w,i)=>`<button class="tok ${picked.includes(i)?'used':''}" data-i="${i}"><span class="tt">${w[0]}</span><span class="ph">${esc(w[1])}</span></button>`).join('')}</div>`;
+    app.querySelectorAll('.bank .tok').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(picked.includes(i))return;picked.push(i);say(x.bank[i][0]);draw()});
+    app.querySelectorAll('.ans .tok').forEach(b=>b.onclick=()=>{picked.splice(+b.dataset.k,1);draw()});
+    go().disabled=!picked.length;
+  };draw();
+  go().onclick=()=>{const got=picked.map(i=>x.bank[i][0]).join(' '),want=x.ans.map(w=>w[0]).join(' ');const ok=got===want;
+    app.querySelectorAll('.tok').forEach(b=>b.disabled=true);say(x.ans.map(w=>w[0]).join(''));
+    feedback(ok,ok?`<span class="th">${x.ans.map(w=>w[0]).join('')}</span> <i>${esc(x.ans.map(w=>w[1]).join(' '))}</i>`:`Bonne réponse : <span class="th">${x.ans.map(w=>w[0]).join(' ')}</span><br><i>${esc(x.ans.map(w=>w[1]).join(' '))}</i>`)};
+}
+function finish(){
+  const id=lid(U[L.ui],L.li),acc=L.tot?Math.round((L.tot-L.err)/L.tot*100):100,stars=acc>=95?3:acc>=75?2:1,gain=10+(L.err?0:5);
+  S.done[id]=Math.max(S.done[id]||0,stars);S.xp+=gain;
+  const t=today();if(S.last!==t){S.streak=S.last===yest()?S.streak+1:1;S.last=t}save();
+  app.innerHTML=`<div class="end"><img src="img/smiles.jpg" alt="Nong Mango content"><h2>${L.err?'Leçon terminée !':'Leçon parfaite !'}</h2><p>${['Kèng maak ! (très fort !)','Yiam ! (génial !)','Sou sou ! (courage, continuez !)'][stars-1===2?0:stars-1===1?1:2]}</p>
+  <div class="stats"><div><b>+${gain}</b>XP</div><div><b>${acc} %</b>justesse</div><div><b>${S.streak}</b>jour${S.streak>1?'s':''}</div></div><button class="btn" id="bk" style="max-width:360px">Continuer</button></div>`;
+  $('#bk').onclick=home;
+}
+const boot=()=>S.g?home():onboard();
+window.claude?.hot?.ready?window.claude.hot.ready(d=>{if(d&&d.done)Object.assign(S,d);boot()}):boot();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
