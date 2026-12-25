@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.nestanitipoum.twa",
+        "sha256_cert_fingerprints": ["EA:1D:91:FC:C3:81:8D:B2:47:84:0C:46:38:1E:C8:55:8C:07:20:B4:98:16:01:92:D3:FF:9A:54:5B:6D:B1:50"]
+      }
+    }]
